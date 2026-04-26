@@ -21,10 +21,10 @@ app.include_router(chat_router)
 def health():
     return {"status": "ok"}
 
-# @app.get('/')
-# async def index():
-#     """Giới thiệu hệ thống API"""
-#     return {
-#         "message": "Chat bot AI",
-#         "model": "llama3.2:1b"
-#     }
+@app.get('/')
+async def index():
+    """Giới thiệu hệ thống Chat bot"""
+    return {
+        "message": "Chat bot AI",
+        "model": "llama3.2:1b"
+    }

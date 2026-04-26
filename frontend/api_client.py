@@ -52,3 +52,11 @@ def create_new_session(id_token: str, message: str):
                      json={"message": message, "session_id": ""}, # session_id để trống vì đang tạo mới
                      headers={"Authorization": f"Bearer {id_token}"})
     return r.json()["session_id"]
+
+def delete_session(id_token: str, session_id: str):
+    r = requests.delete(
+        f"{API_BASE}/chat/sessions/{session_id}",
+        headers={"Authorization": f"Bearer {id_token}"}
+    )
+    r.raise_for_status()
+    return r.json()

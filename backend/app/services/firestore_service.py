@@ -50,3 +50,12 @@ def get_user_sessions(uid: str):
     sessions = db.collection("chats").document(uid).collection("sessions")\
                  .order_by("created_at", direction=firestore.Query.DESCENDING).stream()
     return [{"id": s.id, "title": s.to_dict().get("title", "No Title")} for s in sessions]
+
+def delete_user_session(uid: str, session_id: str):
+    session_ref = db.collection("chats").document(uid).collection("sessions").document(session_id)
+    # Xóa các tin nhắn con trước
+    messages = session_ref.collection("messages").stream()
+    for msg in messages:
+        msg.reference.delete()
+    session_ref.delete()
+

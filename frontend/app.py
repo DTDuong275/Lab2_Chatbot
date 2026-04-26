@@ -2,7 +2,7 @@ import streamlit as st
 from collections import deque
 import requests
 
-from api_client import signup, login, google_login, get_messages, send_chat, get_sessions, create_new_session
+from api_client import signup, login, google_login, get_messages, send_chat, get_sessions, create_new_session, delete_session
 
 st.set_page_config(page_title="DT Duong Chat Bot", page_icon="💬")
 
@@ -49,6 +49,7 @@ def handle_google_login_callback():
         return
 
     id_token = raw_token[0] if isinstance(raw_token, list) else raw_token
+    print(f"DEBUG: Token nhận được: {id_token[:50]}...")
 
     try:
         user = google_login(id_token)
@@ -58,7 +59,14 @@ def handle_google_login_callback():
         st.success("Đăng nhập Google thành công")
         st.rerun()
     except requests.HTTPError as e:
-        st.error(f"Đăng nhập Google thất bại: {e}")
+        # Lấy thông tin chi tiết từ Backend trả về
+        try:
+            error_detail = e.response.json().get("detail", "Không có chi tiết")
+        except:
+            error_detail = e.response.text
+            
+        st.error(f"Đăng nhập Google thất bại: {error_detail}")
+        print(f"Lỗi chi tiết từ Backend: {error_detail}") # Xem ở terminal VSC
         clear_google_query_params()
     except Exception as e:
         st.error(f"Lỗi xử lý Google login: {e}")
@@ -173,6 +181,8 @@ if "current_session_id" not in st.session_state:
     st.session_state.current_session_id = None
 if "sessions" not in st.session_state:
     st.session_state.sessions = []
+
+
 if st.session_state.user:
     token = st.session_state.user["idToken"]
     
@@ -197,10 +207,20 @@ if st.session_state.user:
         if isinstance(sessions, list):
             for s in sessions:
                 if isinstance(s, dict):
-                    if st.button(s["title"], key=s["id"], use_container_width=True):
-                        st.session_state.current_session_id = s["id"]
-                        st.session_state.messages = get_messages(st.session_state.user["idToken"], s["id"])
-                        st.rerun()
+                    col1, col2 = st.sidebar.columns([0.8, 0.2])
+                    with col1:
+                        if st.button(s["title"], key=s["id"], use_container_width=True):
+                            st.session_state.current_session_id = s["id"]
+                            st.session_state.messages = get_messages(st.session_state.user["idToken"], s["id"])
+                            st.rerun()
+                    with col2:
+                        if st.button("🗑️", key=f"del_{s['id']}"):
+                            delete_session(token, s["id"])
+                            st.session_state.sessions = [x for x in st.session_state.sessions if x['id'] != s['id']]
+                            if st.session_state.current_session_id == s["id"]:
+                                st.session_state.current_session_id = None
+                                st.session_state.messages = []
+                            st.rerun()
 
 
     for msg in list(st.session_state.messages):
