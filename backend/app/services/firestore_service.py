@@ -5,9 +5,11 @@ from firebase_admin import firestore
 db = get_firestore()
 
 def save_message(uid: str, session_id: str, role: str, content: str):
+    now = datetime.now(timezone.utc).isoformat()
     doc = {
         "role": role,
         "content": content,
+        "created_at": now,
         "ts": datetime.now(timezone.utc)
     }
     db.collection("chats").document(uid).collection("sessions")\
@@ -30,7 +32,8 @@ def load_last_messages(uid: str, session_id: str, limit: int = 8):
     return [
         {
             "role": d.to_dict().get("role", "assistant"),
-            "content": d.to_dict().get("content", "")
+            "content": d.to_dict().get("content", ""),
+            "created_at": d.to_dict().get("created_at", "")
         }
         for d in docs
     ]

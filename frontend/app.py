@@ -1,6 +1,7 @@
 import streamlit as st
 from collections import deque
 import requests
+from datetime import datetime, timezone
 
 from api_client import signup, login, google_login, get_messages, send_chat, get_sessions, create_new_session, delete_session
 
@@ -20,6 +21,11 @@ if "show_signup" not in st.session_state:
 if "show_login" not in st.session_state:
     st.session_state.show_login = True
 
+def format_time(iso_string):
+    if not iso_string: return ""
+    from datetime import datetime
+    dt = datetime.fromisoformat(iso_string.replace("Z", "+00:00"))
+    return dt.strftime("%H:%M - %d/%m/%Y")
 
 def load_history():
     if not st.session_state.user:
@@ -226,6 +232,8 @@ if st.session_state.user:
     for msg in list(st.session_state.messages):
         with st.chat_message(msg["role"]):
             st.markdown(msg["content"])
+            if "created_at" in msg:
+                st.caption(f"🕒 {format_time(msg['created_at'])}")
 
     prompt = st.chat_input("Nhập tin nhắn...")
     if prompt:
@@ -235,7 +243,12 @@ if st.session_state.user:
             sid = create_new_session(token, prompt)
             st.session_state.current_session_id = sid
 
-        st.session_state.messages.append({"role": "user", "content": prompt})
+        now_iso = datetime.now().isoformat()
+        st.session_state.messages.append({
+            "role": "user", 
+            "content": prompt,
+            "created_at": now_iso # Thêm vào đây
+        })
         with st.chat_message("user"):
             st.markdown(prompt)
 
@@ -245,5 +258,9 @@ if st.session_state.user:
         except Exception as e:
             reply = f"Lỗi backend: {e}"
 
-        st.session_state.messages.append({"role": "assistant", "content": reply})
+        st.session_state.messages.append({
+            "role": "assistant", 
+            "content": reply,
+            "created_at": datetime.now().isoformat() # Thêm vào đây
+        })
         st.rerun()
