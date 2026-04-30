@@ -55,7 +55,7 @@ def handle_google_login_callback():
         return
 
     id_token = raw_token[0] if isinstance(raw_token, list) else raw_token
-    print(f"DEBUG: Token nhận được: {id_token[:50]}...")
+    #print(f"DEBUG: Token nhận được: {id_token[:50]}...")
 
     try:
         user = google_login(id_token)

@@ -41,3 +41,7 @@ Sau khi đã chạy xong backend và frontend thì chương trình sẽ tự đ�
 
 ---
 # :tv: Video demo
+Link video: [Video demo cho ứng dụng chatbot](https://youtu.be/iAMT-Kq6vpA)
+
+[![Video demo cho ứng dụng chatbot](https://img.youtube.com/vi/iAMT-Kq6vpA/0.jpg)](https://www.youtube.com/watch?v=iAMT-Kq6vpA)
+
